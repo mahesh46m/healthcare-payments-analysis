@@ -60,7 +60,7 @@ CAVEATS = {
              "CMS suppresses cells with 10 or fewer beneficiaries, so detail rows undercount totals.",
     "review": "This is a review list, not an accusation. High values can have legitimate explanations "
               "(group billing under one NPI, specialized practice, data quirks).",
-    "q4": "Service-level detail covers roughly 63% of provider-summary paid dollars (snapshot-dependent): "
+    "q4": "Service-level detail covers roughly 83% of provider-summary paid dollars (snapshot-dependent): "
           "CMS cell suppression and services not in the detail file explain most of the gap. Gaps are expected.",
     "q6": "An NPI on the exclusion list means 'needs review', not wrongdoing: 2024 payments may pre-date "
           "the exclusion, and name/NPI matches can be data errors. Check the exclusion date against service dates.",
