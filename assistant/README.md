@@ -75,15 +75,15 @@ router, so this is **in-sample** coverage of the intended question set, not a
 claim of accuracy on arbitrary phrasings. The eval exists so that claim stays
 honest and re-runnable: change the router, re-run, and the number moves.
 
-## Data snapshot caveat
+## Data snapshot
 
 The assistant's database is built from whatever `src/download.py` pulls, and
-CMS refreshes these datasets. The snapshot built 2026-11-27 UTC contains
-228,520 Maryland service rows (vs 174,983 in the static analysis), so the
-assistant's totals (e.g. $10.39B submitted) differ from the numbers in
-`docs/findings.md` and the charts, which reflect the earlier pull. The app
-header always shows the snapshot timestamp and row counts so the two are never
-confused.
+CMS refreshes these datasets, so row counts move between pulls. The snapshot
+built 2026-11-27 UTC (228,520 Maryland service rows) is the same pull that
+`docs/findings.md` and the charts now use, so the two agree. The app header
+always shows the snapshot timestamp and row counts. An earlier pull had
+174,983 service rows and gave different totals; re-run `src/download.py` and
+`src/analyze.py` to reproduce whichever pull you have.
 
 ## NPIs in results
 
