@@ -18,8 +18,8 @@ Billed charges, allowed amounts and actual payments differ. Where are the gaps, 
 No synthetic data. Raw files are not committed; `src/download.py` fetches them.
 
 ## Headline numbers
-- $7.91B submitted vs $2.14B paid (27%) on 174,983 Maryland provider-service rows.
-- Service detail covers 63% of provider-summary payments, so any bottom-up analysis undercounts.
+- $10.39B submitted vs $2.81B paid (27%) on 228,520 Maryland provider-service rows.
+- Service detail covers 83% of provider-summary payments, so any bottom-up analysis undercounts.
 - 3 Maryland providers share an NPI with an exclusion record (exclusion dated after the 2024 service year; needs review, not wrongdoing).
 - Medicare paid 17% of covered charges nationally for inpatient hospitals.
 
