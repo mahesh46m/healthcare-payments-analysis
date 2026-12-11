@@ -41,7 +41,7 @@ R = f"""# Healthcare Payments Analysis
 
 How do Medicare dollars move from charges to payments? A SQL and Python analysis of real, public Medicare payment data and the federal exclusion list.
 
-![Charge vs payment gap by specialty](dashboard/img/2-q1_gap_by_specialty.png)
+![Charge vs payment gap by specialty](dashboard/img/q1_gap_by_specialty.png)
 
 ## Business question
 Billed charges, allowed amounts and actual payments differ. Where are the gaps, which providers look unusual against their peers, and does the data reconcile end to end?
