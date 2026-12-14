@@ -18,10 +18,12 @@ Billed charges, allowed amounts and actual payments differ. Where are the gaps, 
 No synthetic data. Raw files are not committed; `src/download.py` fetches them.
 
 ## Headline numbers
+All from `data/processed/metrics.json`, built 1 December 2026 from the CMS 2024 and FY2024 files (tag `data-snapshot-2026-11`).
+
 - $10.39B submitted vs $2.81B paid (27%) on 228,520 Maryland provider-service rows.
-- Service detail covers 83% of provider-summary payments, so any bottom-up analysis undercounts.
+- Service detail covers 82.7% of provider-summary payments, so any bottom-up analysis undercounts.
 - 3 Maryland providers share an NPI with an exclusion record (exclusion dated after the 2024 service year; needs review, not wrongdoing).
-- Medicare paid 17% of covered charges nationally for inpatient hospitals.
+- Medicare paid 16.5% of covered charges nationally for inpatient hospitals.
 
 Full write-up: [docs/findings.md](docs/findings.md)
 
@@ -42,11 +44,6 @@ pip install pandas duckdb matplotlib
 python src/download.py
 python src/analyze.py
 ```
-
-## Ask the data
-**Live demo:** https://medicare-payments-assistant.streamlit.app/ (free Streamlit Community Cloud deploy, deterministic offline mode, no API keys). The 28MB DuckDB snapshot auto-downloads on first run from the repo's `data-snapshot-2026-11` release asset.
-
-`assistant/` adds a small question-answering layer on top of this data: a Streamlit page where an LLM (or an offline keyword router) answers only through allowlisted read-only query functions, with metric definitions and caveats attached to every answer. Includes a 20-question test set with measured results. See `assistant/README.md`.
 
 ## Limitations
 One state and one year for physician data. Aggregated data, so no duplicate-claim or date-of-death checks. Flags are screening leads and not accusations.
