@@ -1,7 +1,10 @@
 import json, pandas as pd
 M = json.load(open("data/processed/metrics.json"))
-q = {k: pd.read_csv(f"data/processed/{k}.csv") for k in ["q1","q2","q3","q4","q5","q6","q7"]}
+# q3-q6 are provider-level (NPI) review lists, gitignored and never published, so only the published tables are read here
+q = {k: pd.read_csv(f"data/processed/{k}.csv") for k in ["q1","q2"]}
 B = lambda x: f"${x/1e9:.2f}B"; Mi = lambda x: f"${x/1e6:,.0f}M"
+SNAP = "1 December 2026"  # date metrics.json was built; update when the snapshot is rebuilt
+TAG = "data-snapshot-2026-11"
 gap = M["sbmtd"] - M["paid"]
 s = {
  "paid_ratio": M["paid"]/M["sbmtd"], "gap": gap,
@@ -10,19 +13,19 @@ s = {
 }
 F = f"""# Findings
 
-Real public data only. Maryland Medicare Part B (2024) plus national inpatient hospital data (FY2024) and the HHS-OIG exclusion list. Every number below is reproduced by `python src/analyze.py`.
+Real public data only. Maryland Medicare Part B (2024) plus national inpatient hospital data (FY2024) and the HHS-OIG exclusion list. Every number below is written to `data/processed/metrics.json` by `python src/analyze.py`, and the Q1 and Q2 detail tables are in `data/processed/`.
 
 ## Q1. Paid vs submitted
-Providers submitted {B(M['sbmtd'])} in charges on the {M['svc_rows']:,} Maryland provider-service rows. Medicare paid {B(M['paid'])}, or {s['paid_ratio']:.0%} of submitted. The largest gap by specialty is {s['top_spec'].specialty} ({Mi(s['top_spec'].gap)} not paid, {s['top_spec'].paid_ratio:.0%} paid ratio). Submitted charges are list prices, so the gap is mostly contractual, not lost money. The useful signal is which specialties have the widest gap.
+Providers submitted {B(M['sbmtd'])} in charges on the {M['svc_rows']:,} Maryland provider-service rows. Medicare paid {B(M['paid'])}, or {s['paid_ratio']:.0%} of submitted. The largest gap by specialty is {s['top_spec'].specialty} ({Mi(s['top_spec'].gap)} not paid, {s['top_spec'].paid_ratio:.0%} paid ratio). Submitted charges are list prices, so the gap is mostly contractual, not lost money. The useful signal is which specialties have the widest gap. See `data/processed/q1.csv`.
 
 ## Q2. Codes with the biggest gap
-Code {s['top_code'].hcpcs} ({s['top_code'].description[:60]}...) has the largest gap, {Mi(s['top_code'].gap)}. See `data/processed/q2.csv`.
+Code {s['top_code'].hcpcs} ({s['top_code'].description.split(',')[0]}) has the largest gap, {Mi(s['top_code'].gap)}. See `data/processed/q2.csv`.
 
 ## Q3. Provider outliers vs specialty peers
 Individual providers with 50+ beneficiaries, compared with the median payment per beneficiary of their own specialty (robust z-score, median absolute deviation). The 25 highest-scoring providers were paid about {Mi(M['q3_top_excess'])} above what the specialty median per patient would imply. These are review leads. Several are plausible for legitimate reasons (high-cost drugs, imaging or infusion mix).
 
 ## Q4. Reconciliation
-The provider summary file shows {B(M['prov_paid'])} paid across {M['providers']:,} providers. The service-level detail accounts for {B(M['svc_paid_total'])}, or {M['q4_cover_pct']:.0%}. {M['npis_no_service_rows']:,} providers appear in the summary with no service rows. CMS suppresses small cells in the service file, which likely explains much of the gap. I did not verify the full split, so treat it as a coverage limit to design around, not an error in the data.
+The provider summary file shows {B(M['prov_paid'])} paid across {M['providers']:,} providers. The service-level detail accounts for {B(M['svc_paid_total'])}, or {M['q4_cover_pct']:.1%}. {M['npis_no_service_rows']:,} providers appear in the summary with no service rows. CMS suppresses small cells in the service file, which likely explains much of the gap. I did not verify the full split, so treat it as a coverage limit to design around, not an error in the data.
 
 ## Q5. Implausible volume
 {M['q5_rows']} provider-service rows show 40+ patient-days of the same service per working day (assuming 250 working days). Many are labs, portable X-ray and similar high-volume suppliers, where this is normal. It is a screening list, not a conclusion.
@@ -31,10 +34,13 @@ The provider summary file shows {B(M['prov_paid'])} paid across {M['providers']:
 {M['q6_matches']} providers in the Maryland 2024 file share an NPI with an OIG exclusion record, with {Mi(M['q6_paid']) if M['q6_paid']>=1e6 else '$'+format(round(M['q6_paid']),',')} paid in 2024. In each case the exclusion date is after the 2024 service year, so this does not show payment after exclusion. Needs review, not a finding of wrongdoing. Only records that list an NPI can be matched, which is a minority of the list.
 
 ## Q7. Hospital charges vs payments
-Nationally, Medicare paid {M['inp_ratio_overall']:.0%} of covered charges across inpatient hospitals in FY2024. The lowest ratio among hospitals with 500+ discharges is {M['q7_min_ratio']:.1%}.
+Nationally, Medicare paid {M['inp_ratio_overall']:.1%} of covered charges across inpatient hospitals in FY2024. The lowest ratio among hospitals with 500+ discharges is {M['q7_min_ratio']:.1%}.
 
 ## Limits
 Maryland only for the service-level file, one year, no claim-level data, so duplicate-claim and date-of-death checks need claim files this data does not have. With real claim-level data I would add duplicate detection, overlapping-stay checks and a recovery estimate.
+
+## Snapshot
+All figures in this document and in the README come from `data/processed/metrics.json`, built {SNAP} from the CMS 2024 and FY2024 files. The source snapshot is tagged `{TAG}`. No pull date is recorded, so this is stated as a build date.
 """
 open("docs/findings.md","w").write(F)
 R = f"""# Healthcare Payments Analysis
@@ -57,10 +63,12 @@ Billed charges, allowed amounts and actual payments differ. Where are the gaps, 
 No synthetic data. Raw files are not committed; `src/download.py` fetches them.
 
 ## Headline numbers
+All from `data/processed/metrics.json`, built {SNAP} from the CMS 2024 and FY2024 files (tag `{TAG}`).
+
 - {B(M['sbmtd'])} submitted vs {B(M['paid'])} paid ({s['paid_ratio']:.0%}) on {M['svc_rows']:,} Maryland provider-service rows.
-- Service detail covers {M['q4_cover_pct']:.0%} of provider-summary payments, so any bottom-up analysis undercounts.
+- Service detail covers {M['q4_cover_pct']:.1%} of provider-summary payments, so any bottom-up analysis undercounts.
 - {M['q6_matches']} Maryland providers share an NPI with an exclusion record (exclusion dated after the 2024 service year; needs review, not wrongdoing).
-- Medicare paid {M['inp_ratio_overall']:.0%} of covered charges nationally for inpatient hospitals.
+- Medicare paid {M['inp_ratio_overall']:.1%} of covered charges nationally for inpatient hospitals.
 
 Full write-up: [docs/findings.md](docs/findings.md)
 
@@ -73,7 +81,7 @@ Full write-up: [docs/findings.md](docs/findings.md)
 6. Q6 exclusion-list matches
 7. Q7 hospital charge-to-payment ratio
 
-Each question is one file in `sql/`. Results land in `data/processed/` and charts in `dashboard/img/`.
+Each question is one file in `sql/`. Aggregate results land in `data/processed/` (provider-level NPI lists are generated locally and not published) and charts in `dashboard/img/`.
 
 ## Run it
 ```
